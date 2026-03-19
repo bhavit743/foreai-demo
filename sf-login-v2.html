@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sf-blue: #0176d3; --sf-blue-dark: #014486; --sf-blue-hover: #0164b0;
+  --sf-text: #181818; --sf-label: #3e3e3c; --sf-border: #dddbda;
+  --sf-bg: #f3f2f2; --sf-white: #ffffff; --sf-link: #0176d3;
+  --sf-error: #c23934; --sf-error-dim: rgba(194,57,52,0.08);
+  --sf-green: #2e844a; --sf-green-dim: rgba(46,132,74,0.08);
+}
+body { font-family: 'Inter', -apple-system, sans-serif; background: var(--sf-bg); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 900px 500px at 80% 20%, rgba(1,118,211,0.07) 0%, transparent 70%), radial-gradient(ellipse 600px 400px at 10% 80%, rgba(1,118,211,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+.page-wrap { position: relative; z-index: 1; width: 100%; max-width: 400px; }
+
+/* Logo */
+.sf-logo-wrap { text-align: center; margin-bottom: 28px; }
+.sf-logo { display: inline-flex; align-items: center; gap: 10px; }
+.sf-logo-text { font-size: 26px; font-weight: 700; color: var(--sf-blue); letter-spacing: -0.5px; }
+
+/* Card */
+.sf-card { background: var(--sf-white); border: 1px solid var(--sf-border); border-radius: 8px; padding: 36px 40px 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.sf-card-title { font-size: 20px; font-weight: 700; color: var(--sf-text); text-align: center; margin-bottom: 6px; letter-spacing: -0.2px; }
+.sf-card-sub { font-size: 13px; color: var(--sf-label); text-align: center; margin-bottom: 22px; }
+
+
+/* Error / success banners */
+.sf-banner { display: none; border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; font-weight: 500; align-items: center; gap: 8px; }
+.sf-banner.show { display: flex; }
+.sf-banner.error { background: var(--sf-error-dim); border: 1px solid rgba(194,57,52,0.3); color: var(--sf-error); }
+.sf-banner.success { background: var(--sf-green-dim); border: 1px solid rgba(46,132,74,0.25); color: var(--sf-green); }
+
+/* Form groups */
+.sf-form-group { margin-bottom: 16px; }
+.sf-label { display: block; font-size: 13px; font-weight: 600; color: var(--sf-label); margin-bottom: 6px; }
+.sf-input { width: 100%; padding: 10px 12px; font-family: inherit; font-size: 14px; color: var(--sf-text); background: var(--sf-white); border: 1px solid var(--sf-border); border-radius: 4px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.sf-input:focus { border-color: var(--sf-blue); box-shadow: 0 0 0 3px rgba(1,118,211,0.15); }
+.sf-input.error { border-color: var(--sf-error); }
+.sf-input.verified { border-color: var(--sf-green); background: var(--sf-green-dim); }
+.sf-input::placeholder { color: #999; }
+
+/* Verified user strip — shown in step 2 above password */
+.sf-user-strip {
+  display: none;
+  background: var(--sf-green-dim);
+  border: 1px solid rgba(46,132,74,0.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  align-items: center;
+  gap: 10px;
+}
+.sf-user-strip.show { display: flex; }
+.sf-user-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--sf-green);
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.sf-user-name { font-size: 13px; font-weight: 600; color: var(--sf-green); }
+.sf-user-email { font-size: 11px; color: var(--sf-label); margin-top: 1px; }
+.sf-user-change { margin-left: auto; font-size: 12px; color: var(--sf-link); cursor: pointer; text-decoration: none; flex-shrink: 0; }
+.sf-user-change:hover { text-decoration: underline; }
+
+/* Password section — hidden in step 1, revealed in step 2 */
+.sf-step-2 { display: none; }
+.sf-step-2.show {
+  display: block;
+  animation: slideDown 0.3s ease forwards;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sf-forgot { display: block; font-size: 13px; color: var(--sf-link); text-decoration: none; margin-top: 6px; text-align: right; }
+.sf-forgot:hover { text-decoration: underline; }
+
+/* Buttons */
+.sf-btn-primary { width: 100%; padding: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--sf-blue); border: none; border-radius: 6px; cursor: pointer; transition: background 0.15s; letter-spacing: 0.1px; margin-top: 4px; }
+.sf-btn-primary:hover { background: var(--sf-blue-hover); }
+.sf-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+.btn-spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.65s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Step indicator */
+.sf-steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; }
+.sf-step-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sf-border); transition: background 0.3s; }
+.sf-step-dot.active { background: var(--sf-blue); }
+.sf-step-dot.done { background: var(--sf-green); }
+.sf-step-line { width: 32px; height: 1px; background: var(--sf-border); transition: background 0.3s; }
+.sf-step-line.done { background: var(--sf-green); }
+
+.sf-custom-link { display: block; text-align: center; font-size: 13px; color: var(--sf-link); text-decoration: none; margin-top: 20px; }
+.sf-custom-link:hover { text-decoration: underline; }
+
+.sf-footer-links { margin-top: 20px; text-align: center; }
+.sf-footer-link { font-size: 12px; color: var(--sf-link); text-decoration: none; margin: 0 8px; }
+.sf-footer-link:hover { text-decoration: underline; }
+.sf-footer-copy { margin-top: 12px; font-size: 11px; color: #888; text-align: center; }
+
+.version-badge { position: fixed; top: 16px; left: 16px; background: #0176d3; color: #fff; font-family: monospace; font-size: 12px; padding: 4px 10px; border-radius: 4px; opacity: 0.85; z-index: 100; }
+</style>
+</head>
+<body>
+
+<div class="version-badge">v2 — two-step flow</div>
+
+<div class="page-wrap">
+
+  <div class="sf-logo-wrap">
+    <div class="sf-logo">
+      <svg width="36" height="26" viewBox="0 0 36 26" fill="none">
+        <path d="M15.2 4.8C16.3 2 19 0 22.2 0C26.2 0 29.4 3 29.8 6.8C31.1 6.2 32.6 5.8 34.2 6C36.8 6.4 38.6 8.8 38.2 11.4C37.8 14 35.4 15.8 32.8 15.4C32.2 15.3 31.7 15.1 31.2 14.8C30.6 17.2 28.4 19 25.8 19C25 19 24.2 18.8 23.5 18.5C22.6 20.6 20.5 22 18 22C15.6 22 13.5 20.8 12.4 18.9C11.8 19.1 11.2 19.2 10.5 19.2C7.5 19.2 5 16.8 5 13.8C5 12.3 5.6 10.9 6.6 9.9C5.4 9.2 4.5 8 4.2 6.6C3.7 4.1 5.3 1.7 7.8 1.2C10.2 0.7 12.5 2 13.4 4.2C13.9 4.4 14.6 4.6 15.2 4.8Z" fill="#0176d3"/>
+      </svg>
+      <span class="sf-logo-text">Salesforce</span>
+    </div>
+  </div>
+
+  <div class="sf-card">
+
+    <div class="sf-card-title">Sign in</div>
+    <div class="sf-card-sub" id="card-sub">Enter your Salesforce username to continue</div>
+
+    <!-- Step indicator -->
+    <div class="sf-steps">
+      <div class="sf-step-dot active" id="dot-1"></div>
+      <div class="sf-step-line" id="line-1"></div>
+      <div class="sf-step-dot" id="dot-2"></div>
+    </div>
+
+    <!-- Error banner -->
+    <div class="sf-banner error" id="error-banner">
+      <span>⚠</span>
+      <span id="error-msg">That username wasn't found. Please check and try again.</span>
+    </div>
+
+    <!-- ── STEP 1: Username ── -->
+    <div id="step-1">
+      <div class="sf-form-group">
+        <label class="sf-label" for="username">Username</label>
+        <input class="sf-input" id="username" type="email"
+               placeholder="username@company.com" autocomplete="username"
+               onkeydown="if(event.key==='Enter')doStep1()"/>
+      </div>
+      <button class="sf-btn-primary" id="btn-next" onclick="doStep1()">Next</button>
+    </div>
+
+    <!-- ── STEP 2: Password (revealed after username verified) ── -->
+    <div class="sf-step-2" id="step-2">
+
+      <!-- Verified user identity strip -->
+      <div class="sf-user-strip show" id="user-strip">
+        <div class="sf-user-avatar" id="user-avatar">AD</div>
+        <div>
+          <div class="sf-user-name" id="user-display-name">Admin Demo</div>
+          <div class="sf-user-email" id="user-display-email">admin@foreai-demo.com</div>
+        </div>
+        <a class="sf-user-change" onclick="goBack()">Not you?</a>
+      </div>
+
+      <div class="sf-form-group">
+        <label class="sf-label" for="password">Password</label>
+        <input class="sf-input" id="password" type="password"
+               placeholder="Enter your password" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter')doStep2()"/>
+        <a class="sf-forgot" href="#" onclick="return false;">Forgot your password?</a>
+      </div>
+
+      <button class="sf-btn-primary" id="btn-signin" onclick="doStep2()">Sign In</button>
+    </div>
+
+    <a class="sf-custom-link" href="#" onclick="return false;">Use a custom domain instead</a>
+
+  </div>
+
+  <div class="sf-footer-links">
+    <a class="sf-footer-link" href="#">Not a customer? Try for free</a>
+    <a class="sf-footer-link" href="#">Sign in with a different username</a>
+  </div>
+  <div class="sf-footer-copy">© 2026 Salesforce, Inc. All rights reserved.</div>
+
+</div>
+
+<script>
+const VALID_USER = 'admin@foreai-demo.com';
+const VALID_PASS = 'Demo@2026!';
+
+// Known accounts — in a real system this would be a server lookup
+// Here we just check if the email format is valid and matches our demo user
+const KNOWN_ACCOUNTS = {
+  'admin@foreai-demo.com': { name: 'Admin Demo', initials: 'AD' }
+};
+
+// ── Step 1: Verify username ──────────────────────────────────────────────────
+function doStep1() {
+  const u   = document.getElementById('username').value.trim().toLowerCase();
+  const btn = document.getElementById('btn-next');
+  const err = document.getElementById('error-banner');
+
+  err.classList.remove('show');
+  document.getElementById('username').classList.remove('error');
+
+  if (!u) {
+    document.getElementById('error-msg').textContent = 'Enter your Salesforce username to continue.';
+    err.classList.add('show');
+    document.getElementById('username').classList.add('error');
+    return;
+  }
+
+  if (!u.includes('@')) {
+    document.getElementById('error-msg').textContent = 'Enter a valid email address as your username.';
+    err.classList.add('show');
+    document.getElementById('username').classList.add('error');
+    return;
+  }
+
+  // Show loading
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span>Checking…';
+
+  setTimeout(() => {
+    const account = KNOWN_ACCOUNTS[u];
+    if (account) {
+      // Username recognised — transition to step 2
+      revealStep2(u, account);
+    } else {
+      // Username not found
+      btn.disabled = false;
+      btn.textContent = 'Next';
+      document.getElementById('error-msg').textContent =
+        'We don\'t recognise that username. Check for typos or contact your Salesforce administrator.';
+      err.classList.add('show');
+      document.getElementById('username').classList.add('error');
+    }
+  }, 900);
+}
+
+// ── Reveal step 2 ────────────────────────────────────────────────────────────
+function revealStep2(email, account) {
+  // Update step indicators
+  document.getElementById('dot-1').classList.remove('active');
+  document.getElementById('dot-1').classList.add('done');
+  document.getElementById('line-1').classList.add('done');
+  document.getElementById('dot-2').classList.add('active');
+
+  // Update card subtitle
+  document.getElementById('card-sub').textContent = 'Enter your password to sign in';
+
+  // Fill user strip
+  document.getElementById('user-avatar').textContent       = account.initials;
+  document.getElementById('user-display-name').textContent = account.name;
+  document.getElementById('user-display-email').textContent = email;
+
+  // Hide step 1, show step 2
+  document.getElementById('step-1').style.display = 'none';
+  document.getElementById('error-banner').classList.remove('show');
+  document.getElementById('step-2').classList.add('show');
+
+  // Focus password immediately
+  setTimeout(() => { document.getElementById('password').focus(); }, 320);
+}
+
+// ── Step 2: Verify password ──────────────────────────────────────────────────
+function doStep2() {
+  const u   = document.getElementById('username').value.trim().toLowerCase();
+  const p   = document.getElementById('password').value;
+  const btn = document.getElementById('btn-signin');
+  const err = document.getElementById('error-banner');
+
+  err.classList.remove('show');
+  document.getElementById('password').classList.remove('error');
+
+  if (!p) {
+    document.getElementById('error-msg').textContent = 'Enter your password to continue.';
+    err.classList.add('show');
+    document.getElementById('password').classList.add('error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span>Signing in…';
+
+  setTimeout(() => {
+    if (u === VALID_USER && p === VALID_PASS) {
+      window.location.href = 'sf-dashboard.html?v=2&user=' + encodeURIComponent(u);
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+      document.getElementById('error-msg').textContent =
+        'Incorrect password. Please try again or reset your password.';
+      err.classList.add('show');
+      document.getElementById('password').classList.add('error');
+      document.getElementById('password').value = '';
+      document.getElementById('password').focus();
+    }
+  }, 1200);
+}
+
+// ── Go back to step 1 ────────────────────────────────────────────────────────
+function goBack() {
+  // Reset step indicators
+  document.getElementById('dot-1').classList.add('active');
+  document.getElementById('dot-1').classList.remove('done');
+  document.getElementById('line-1').classList.remove('done');
+  document.getElementById('dot-2').classList.remove('active');
+
+  // Reset card subtitle
+  document.getElementById('card-sub').textContent = 'Enter your Salesforce username to continue';
+
+  // Show step 1, hide step 2
+  document.getElementById('step-1').style.display = 'block';
+  document.getElementById('step-2').classList.remove('show');
+  document.getElementById('error-banner').classList.remove('show');
+  document.getElementById('password').value = '';
+  document.getElementById('username').classList.remove('error');
+
+  // Clear and focus username
+  document.getElementById('username').value = '';
+  document.getElementById('username').focus();
+
+  // Reset next button
+  const btn = document.getElementById('btn-next');
+  btn.disabled = false;
+  btn.textContent = 'Next';
+}
+</script>
+</body>
+</html>

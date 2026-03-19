@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce — Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sf-blue: #0176d3;
+  --sf-blue-dark: #014486;
+  --sf-nav-bg: #032d60;
+  --sf-nav-border: rgba(255,255,255,0.15);
+  --sf-text: #181818;
+  --sf-muted: #706e6b;
+  --sf-border: #dddbda;
+  --sf-surface: #f3f2f2;
+  --sf-white: #ffffff;
+  --sf-green: #2e844a;
+  --sf-green-dim: rgba(46,132,74,0.1);
+}
+body {
+  font-family: 'Inter', -apple-system, 'Helvetica Neue', sans-serif;
+  background: var(--sf-surface);
+  min-height: 100vh;
+  color: var(--sf-text);
+}
+
+/* ── Top nav — Salesforce Lightning style ── */
+.sf-nav {
+  background: var(--sf-nav-bg);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--sf-nav-border);
+}
+.sf-nav-logo {
+  display: flex; align-items: center; gap: 8px; text-decoration: none;
+}
+.sf-nav-logo-text {
+  color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -0.2px;
+}
+.sf-nav-divider { width: 1px; height: 24px; background: var(--sf-nav-border); }
+.sf-nav-app-name { color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 500; }
+.sf-nav-spacer { flex: 1; }
+.sf-nav-user {
+  display: flex; align-items: center; gap: 8px;
+  color: rgba(255,255,255,0.9); font-size: 13px; cursor: pointer;
+}
+.sf-nav-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--sf-blue);
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.sf-nav-search {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+  padding: 6px 12px;
+  color: rgba(255,255,255,0.6);
+  font-family: inherit;
+  font-size: 13px;
+  width: 200px;
+  outline: none;
+}
+.sf-nav-search::placeholder { color: rgba(255,255,255,0.4); }
+
+/* ── Tab bar ── */
+.sf-tab-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--sf-border);
+  padding: 0 20px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.sf-tab {
+  padding: 12px 16px;
+  font-size: 13px; font-weight: 500;
+  color: var(--sf-muted);
+  border: none; background: transparent;
+  border-bottom: 2px solid transparent;
+  cursor: pointer; white-space: nowrap;
+  font-family: inherit;
+}
+.sf-tab.active {
+  color: var(--sf-blue);
+  border-bottom-color: var(--sf-blue);
+}
+
+/* ── Content ── */
+.sf-content { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+/* ── Login success banner ── */
+.login-success {
+  background: var(--sf-green-dim);
+  border: 1px solid rgba(46,132,74,0.25);
+  border-radius: 6px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.login-success-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--sf-green);
+  display: grid; place-items: center;
+  font-size: 13px; color: #fff; flex-shrink: 0;
+}
+.login-success-text { font-size: 14px; font-weight: 500; color: var(--sf-green); }
+.login-success-sub  { font-size: 12px; color: var(--sf-muted); margin-top: 2px; }
+
+/* ── Dashboard grid ── */
+.sf-page-title {
+  font-size: 20px; font-weight: 600; color: var(--sf-text);
+  margin-bottom: 20px; letter-spacing: -0.2px;
+}
+.sf-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 700px) { .sf-grid { grid-template-columns: 1fr; } }
+
+.sf-card {
+  background: #fff;
+  border: 1px solid var(--sf-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sf-card-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sf-border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sf-card-head-title { font-size: 14px; font-weight: 600; color: var(--sf-text); }
+.sf-card-head-link { font-size: 12px; color: var(--sf-blue); text-decoration: none; cursor: pointer; }
+.sf-card-body { padding: 18px; }
+
+/* Activity feed */
+.sf-activity-item {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--sf-border);
+  align-items: flex-start;
+}
+.sf-activity-item:last-child { border-bottom: none; }
+.sf-activity-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--sf-blue); flex-shrink: 0; margin-top: 5px;
+}
+.sf-activity-text { font-size: 13px; color: var(--sf-text); line-height: 1.4; }
+.sf-activity-time { font-size: 11px; color: var(--sf-muted); margin-top: 2px; }
+
+/* Metrics row */
+.sf-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--sf-border); }
+.sf-metric { background: #fff; padding: 16px 18px; }
+.sf-metric-num { font-size: 24px; font-weight: 600; color: var(--sf-text); line-height: 1; margin-bottom: 4px; }
+.sf-metric-lbl { font-size: 12px; color: var(--sf-muted); }
+
+/* Pipeline table */
+.sf-table { width: 100%; border-collapse: collapse; }
+.sf-table th {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--sf-muted);
+  padding: 8px 12px; text-align: left;
+  border-bottom: 1px solid var(--sf-border);
+  background: #f9f9f9;
+}
+.sf-table td {
+  font-size: 13px; color: var(--sf-text);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sf-border);
+}
+.sf-table tr:last-child td { border-bottom: none; }
+.sf-stage-pill {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px;
+}
+.sf-stage-pill.qualify { background: #e0f0ff; color: #0176d3; }
+.sf-stage-pill.propose { background: #fff0cc; color: #916100; }
+.sf-stage-pill.negotiate { background: #f0e0ff; color: #6435c9; }
+.sf-stage-pill.close { background: #dcfce7; color: #166534; }
+
+/* Quick actions sidebar */
+.sf-quick-actions { display: flex; flex-direction: column; gap: 8px; }
+.sf-quick-btn {
+  width: 100%; padding: 10px 14px;
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  text-align: left; cursor: pointer;
+  border: 1px solid var(--sf-border); border-radius: 4px;
+  background: #fff; color: var(--sf-blue);
+  transition: background 0.12s;
+  display: flex; align-items: center; gap: 8px;
+}
+.sf-quick-btn:hover { background: #f0f7fe; }
+.sf-quick-btn-icon { font-size: 14px; }
+
+/* Verification element — fore.ai checks for this */
+.login-verified-marker {
+  display: none; /* Hidden visually but readable by test agents */
+  aria-label: "login-success";
+}
+</style>
+</head>
+<body>
+
+<!-- Hidden verification marker — fore.ai's Verifier agent checks for this element -->
+<div class="login-verified-marker" id="login-success-marker" data-status="authenticated" data-user="admin@foreai-demo.com"></div>
+
+<!-- Salesforce-style nav -->
+<nav class="sf-nav">
+  <a class="sf-nav-logo" href="#">
+    <svg width="20" height="14" viewBox="0 0 36 26" fill="none">
+      <path d="M15.2 4.8C16.3 2 19 0 22.2 0C26.2 0 29.4 3 29.8 6.8C31.1 6.2 32.6 5.8 34.2 6C36.8 6.4 38.6 8.8 38.2 11.4C37.8 14 35.4 15.8 32.8 15.4C32.2 15.3 31.7 15.1 31.2 14.8C30.6 17.2 28.4 19 25.8 19C25 19 24.2 18.8 23.5 18.5C22.6 20.6 20.5 22 18 22C15.6 22 13.5 20.8 12.4 18.9C11.8 19.1 11.2 19.2 10.5 19.2C7.5 19.2 5 16.8 5 13.8C5 12.3 5.6 10.9 6.6 9.9C5.4 9.2 4.5 8 4.2 6.6C3.7 4.1 5.3 1.7 7.8 1.2C10.2 0.7 12.5 2 13.4 4.2C13.9 4.4 14.6 4.6 15.2 4.8Z" fill="#fff"/>
+    </svg>
+    <span class="sf-nav-logo-text">Salesforce</span>
+  </a>
+  <div class="sf-nav-divider"></div>
+  <span class="sf-nav-app-name">Sales Cloud</span>
+  <div class="sf-nav-spacer"></div>
+  <input class="sf-nav-search" type="text" placeholder="Search Salesforce…"/>
+  <div class="sf-nav-user">
+    <div class="sf-nav-avatar">AD</div>
+    Admin Demo
+  </div>
+</nav>
+
+<!-- Tab bar -->
+<div class="sf-tab-bar">
+  <button class="sf-tab active">Home</button>
+  <button class="sf-tab">Leads</button>
+  <button class="sf-tab">Contacts</button>
+  <button class="sf-tab">Accounts</button>
+  <button class="sf-tab">Opportunities</button>
+  <button class="sf-tab">Reports</button>
+  <button class="sf-tab">Dashboards</button>
+</div>
+
+<!-- Main content -->
+<div class="sf-content">
+
+  <!-- Login success banner — visible confirmation for fore.ai verification -->
+  <div class="login-success" id="login-success-banner">
+    <div class="login-success-icon">✓</div>
+    <div>
+      <div class="login-success-text">Login successful — welcome back, Admin Demo</div>
+      <div class="login-success-sub">Logged in as admin@foreai-demo.com · Salesforce Admin · Last login: just now</div>
+    </div>
+  </div>
+
+  <div class="sf-page-title">Good afternoon, Admin</div>
+
+  <!-- Metrics strip -->
+  <div class="sf-card" style="margin-bottom:16px;">
+    <div class="sf-metrics">
+      <div class="sf-metric">
+        <div class="sf-metric-num">24</div>
+        <div class="sf-metric-lbl">Open opportunities</div>
+      </div>
+      <div class="sf-metric">
+        <div class="sf-metric-num">£1.4M</div>
+        <div class="sf-metric-lbl">Pipeline this quarter</div>
+      </div>
+      <div class="sf-metric">
+        <div class="sf-metric-num">8</div>
+        <div class="sf-metric-lbl">Tasks due today</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sf-grid">
+
+    <!-- Pipeline table -->
+    <div class="sf-card">
+      <div class="sf-card-head">
+        <span class="sf-card-head-title">Recent Opportunities</span>
+        <a class="sf-card-head-link">View all →</a>
+      </div>
+      <div class="sf-card-body" style="padding:0;">
+        <table class="sf-table">
+          <thead>
+            <tr>
+              <th>Opportunity</th>
+              <th>Account</th>
+              <th>Stage</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Q3 Enterprise Renewal</td>
+              <td>Acme Corp</td>
+              <td><span class="sf-stage-pill close">Closed Won</span></td>
+              <td>£240,000</td>
+            </tr>
+            <tr>
+              <td>Platform Expansion</td>
+              <td>TechNova Ltd</td>
+              <td><span class="sf-stage-pill negotiate">Negotiate</span></td>
+              <td>£180,000</td>
+            </tr>
+            <tr>
+              <td>New Business — EMEA</td>
+              <td>GlobalServ Inc</td>
+              <td><span class="sf-stage-pill propose">Proposal</span></td>
+              <td>£95,000</td>
+            </tr>
+            <tr>
+              <td>SMB Growth Package</td>
+              <td>Bright Systems</td>
+              <td><span class="sf-stage-pill qualify">Qualify</span></td>
+              <td>£32,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Quick actions -->
+      <div class="sf-card">
+        <div class="sf-card-head">
+          <span class="sf-card-head-title">Quick Actions</span>
+        </div>
+        <div class="sf-card-body">
+          <div class="sf-quick-actions">
+            <button class="sf-quick-btn"><span class="sf-quick-btn-icon">+</span>New Lead</button>
+            <button class="sf-quick-btn"><span class="sf-quick-btn-icon">+</span>New Contact</button>
+            <button class="sf-quick-btn"><span class="sf-quick-btn-icon">+</span>New Opportunity</button>
+            <button class="sf-quick-btn"><span class="sf-quick-btn-icon">📋</span>Log a Call</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="sf-card">
+        <div class="sf-card-head">
+          <span class="sf-card-head-title">Recent Activity</span>
+        </div>
+        <div class="sf-card-body" style="padding:0 18px;">
+          <div class="sf-activity-item">
+            <div class="sf-activity-dot"></div>
+            <div>
+              <div class="sf-activity-text">Email sent to Sarah Chen at Acme Corp</div>
+              <div class="sf-activity-time">2 hours ago</div>
+            </div>
+          </div>
+          <div class="sf-activity-item">
+            <div class="sf-activity-dot" style="background:#2e844a"></div>
+            <div>
+              <div class="sf-activity-text">Opportunity "Platform Expansion" updated to Negotiate</div>
+              <div class="sf-activity-time">Yesterday</div>
+            </div>
+          </div>
+          <div class="sf-activity-item">
+            <div class="sf-activity-dot" style="background:#916100"></div>
+            <div>
+              <div class="sf-activity-text">Meeting scheduled with GlobalServ — Thursday 2pm</div>
+              <div class="sf-activity-time">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Read which version logged in from URL param so dashboard can confirm
+const params = new URLSearchParams(window.location.search);
+const version = params.get('v') || '1';
+const user    = params.get('user') || 'admin@foreai-demo.com';
+
+// Update verification marker with actual session data
+document.getElementById('login-success-marker').setAttribute('data-version', version);
+document.getElementById('login-success-marker').setAttribute('data-user', user);
+document.getElementById('login-success-banner').querySelector('.login-success-sub').textContent =
+  `Logged in as ${user} · Salesforce Admin · Login from v${version} page`;
+
+// Page title in browser tab confirms auth
+document.title = `Home — Salesforce (${user})`;
+</script>
+</body>
+</html>

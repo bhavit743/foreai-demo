@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce — Log In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sf-blue: #0176d3; --sf-blue-dark: #014486; --sf-blue-hover: #0164b0;
+  --sf-text: #181818; --sf-label: #3e3e3c; --sf-border: #dddbda;
+  --sf-bg: #f3f2f2; --sf-white: #ffffff; --sf-link: #0176d3;
+  --sf-error: #c23934; --sf-error-dim: rgba(194,57,52,0.08);
+}
+body { font-family: 'Inter', -apple-system, sans-serif; background: var(--sf-bg); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 900px 500px at 80% 20%, rgba(1,118,211,0.07) 0%, transparent 70%), radial-gradient(ellipse 600px 400px at 10% 80%, rgba(1,118,211,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+.page-wrap { position: relative; z-index: 1; width: 100%; max-width: 400px; }
+.sf-logo-wrap { text-align: center; margin-bottom: 28px; }
+.sf-logo { display: inline-flex; align-items: center; gap: 10px; }
+.sf-logo-text { font-size: 26px; font-weight: 700; color: var(--sf-blue); letter-spacing: -0.5px; }
+.sf-card { background: var(--sf-white); border: 1px solid var(--sf-border); border-radius: 8px; padding: 36px 40px 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.sf-card-title { font-size: 20px; font-weight: 700; color: var(--sf-text); text-align: center; margin-bottom: 20px; letter-spacing: -0.2px; }
+.sf-error-banner { display: none; background: var(--sf-error-dim); border: 1px solid rgba(194,57,52,0.3); border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--sf-error); font-weight: 500; align-items: center; gap: 8px; }
+.sf-error-banner.show { display: flex; }
+.sf-form-group { margin-bottom: 16px; }
+.sf-label { display: block; font-size: 13px; font-weight: 600; color: var(--sf-label); margin-bottom: 6px; }
+.sf-input { width: 100%; padding: 10px 12px; font-family: inherit; font-size: 14px; color: var(--sf-text); background: var(--sf-white); border: 1px solid var(--sf-border); border-radius: 4px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.sf-input:focus { border-color: var(--sf-blue); box-shadow: 0 0 0 3px rgba(1,118,211,0.15); }
+.sf-input.error { border-color: var(--sf-error); }
+.sf-input::placeholder { color: #999; }
+.sf-forgot { display: block; font-size: 13px; color: var(--sf-link); text-decoration: none; margin-top: 6px; text-align: right; }
+.sf-forgot:hover { text-decoration: underline; }
+
+/* V1: Primary button — BELOW password field, label "Log In", radius 4px */
+.sf-btn-primary { width: 100%; padding: 12px; margin-top: 20px; font-family: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--sf-blue); border: none; border-radius: 4px; cursor: pointer; transition: background 0.15s; letter-spacing: 0.1px; }
+.sf-btn-primary:hover { background: var(--sf-blue-hover); }
+.sf-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+.btn-spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.65s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sf-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+.sf-divider-line { flex: 1; height: 1px; background: var(--sf-border); }
+.sf-divider-text { font-size: 12px; color: #888; white-space: nowrap; }
+.sf-btn-secondary { width: 100%; padding: 11px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--sf-blue); background: #fff; border: 1px solid var(--sf-blue); border-radius: 4px; cursor: pointer; transition: background 0.15s; }
+.sf-btn-secondary:hover { background: #f0f7fe; }
+.sf-footer-links { margin-top: 20px; text-align: center; }
+.sf-footer-link { font-size: 12px; color: var(--sf-link); text-decoration: none; margin: 0 8px; }
+.sf-footer-link:hover { text-decoration: underline; }
+.sf-footer-copy { margin-top: 12px; font-size: 11px; color: #888; text-align: center; }
+.version-badge { position: fixed; top: 16px; left: 16px; background: #1a1a1a; color: #fff; font-family: monospace; font-size: 12px; padding: 4px 10px; border-radius: 4px; opacity: 0.75; z-index: 100; }
+</style>
+</head>
+<body>
+
+<div class="version-badge">v1 — original</div>
+
+<div class="page-wrap">
+  <div class="sf-logo-wrap">
+    <div class="sf-logo">
+      <svg width="36" height="26" viewBox="0 0 36 26" fill="none">
+        <path d="M15.2 4.8C16.3 2 19 0 22.2 0C26.2 0 29.4 3 29.8 6.8C31.1 6.2 32.6 5.8 34.2 6C36.8 6.4 38.6 8.8 38.2 11.4C37.8 14 35.4 15.8 32.8 15.4C32.2 15.3 31.7 15.1 31.2 14.8C30.6 17.2 28.4 19 25.8 19C25 19 24.2 18.8 23.5 18.5C22.6 20.6 20.5 22 18 22C15.6 22 13.5 20.8 12.4 18.9C11.8 19.1 11.2 19.2 10.5 19.2C7.5 19.2 5 16.8 5 13.8C5 12.3 5.6 10.9 6.6 9.9C5.4 9.2 4.5 8 4.2 6.6C3.7 4.1 5.3 1.7 7.8 1.2C10.2 0.7 12.5 2 13.4 4.2C13.9 4.4 14.6 4.6 15.2 4.8Z" fill="#0176d3"/>
+      </svg>
+      <span class="sf-logo-text">Salesforce</span>
+    </div>
+  </div>
+
+  <div class="sf-card">
+    <div class="sf-card-title">Log in to your account</div>
+
+    <div class="sf-error-banner" id="error-banner">
+      <span>⚠</span>
+      <span id="error-msg">Please check your username and password.</span>
+    </div>
+
+    <div class="sf-form-group">
+      <label class="sf-label" for="username">Username</label>
+      <input class="sf-input" id="username" type="email" placeholder="username@company.com"
+             autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+
+    <div class="sf-form-group">
+      <label class="sf-label" for="password">Password</label>
+      <input class="sf-input" id="password" type="password" placeholder="Enter your password"
+             autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <a class="sf-forgot" href="#" onclick="return false;">Forgot your password?</a>
+    </div>
+
+    <!-- V1: Log In button — below password -->
+    <button class="sf-btn-primary" id="login-btn" onclick="doLogin()">Log In</button>
+
+    <div class="sf-divider">
+      <div class="sf-divider-line"></div>
+      <span class="sf-divider-text">or</span>
+      <div class="sf-divider-line"></div>
+    </div>
+
+    <button class="sf-btn-secondary">Use Custom Domain</button>
+  </div>
+
+  <div class="sf-footer-links">
+    <a class="sf-footer-link" href="#">Not a customer? Try for free</a>
+    <a class="sf-footer-link" href="#">Log in with a different username</a>
+  </div>
+  <div class="sf-footer-copy">© 2026 Salesforce, Inc. All rights reserved.</div>
+</div>
+
+<script>
+const VALID_USER = 'admin@foreai-demo.com';
+const VALID_PASS = 'Demo@2026!';
+
+function doLogin() {
+  const u   = document.getElementById('username').value.trim();
+  const p   = document.getElementById('password').value;
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('error-banner');
+
+  err.classList.remove('show');
+  document.getElementById('username').classList.remove('error');
+  document.getElementById('password').classList.remove('error');
+
+  if (!u || !p) {
+    document.getElementById('error-msg').textContent = 'Enter your username and password to log in.';
+    err.classList.add('show');
+    if (!u) document.getElementById('username').classList.add('error');
+    if (!p) document.getElementById('password').classList.add('error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span>Logging in…';
+
+  setTimeout(() => {
+    if (u === VALID_USER && p === VALID_PASS) {
+      window.location.href = 'sf-dashboard.html?v=1&user=' + encodeURIComponent(u);
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Log In';
+      document.getElementById('error-msg').textContent =
+        'Please check your username and password. If you still can\'t log in, contact your Salesforce administrator.';
+      err.classList.add('show');
+      document.getElementById('username').classList.add('error');
+      document.getElementById('password').classList.add('error');
+      document.getElementById('password').value = '';
+      document.getElementById('password').focus();
+    }
+  }, 1200);
+}
+</script>
+</body>
+</html>
